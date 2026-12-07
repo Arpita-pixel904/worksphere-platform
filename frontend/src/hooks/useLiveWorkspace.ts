@@ -33,31 +33,58 @@ export function useLiveWorkspace(organizationId?: string) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const loadWorkspaceData = useCallback(async (orgId: string) => {
+    const [projRes, taskRes, analyticsRes] = await Promise.allSettled([
+      coreApiFetch<{ projects: WorkspaceProject[] }>('/projects', { organizationId: orgId }),
+      coreApiFetch<{ tasks: WorkspaceTask[] }>('/tasks', { organizationId: orgId }),
+      fetchTenantAnalytics(orgId),
+    ]);
+
+    return {
+      projects: projRes.status === 'fulfilled' ? projRes.value.projects || [] : [],
+      tasks: taskRes.status === 'fulfilled' ? taskRes.value.tasks || [] : [],
+      analytics: analyticsRes.status === 'fulfilled' ? analyticsRes.value : null,
+    };
+  }, []);
+
   const refreshData = useCallback(async () => {
     if (!organizationId) return;
     setLoading(true);
     setError(null);
     try {
-      const [projRes, taskRes, analyticsRes] = await Promise.allSettled([
-        coreApiFetch<{ projects: WorkspaceProject[] }>('/projects', { organizationId }),
-        coreApiFetch<{ tasks: WorkspaceTask[] }>('/tasks', { organizationId }),
-        fetchTenantAnalytics(organizationId),
-      ]);
-
-      if (projRes.status === 'fulfilled') setProjects(projRes.value.projects || []);
-      if (taskRes.status === 'fulfilled') setTasks(taskRes.value.tasks || []);
-      if (analyticsRes.status === 'fulfilled') setAnalytics(analyticsRes.value);
+      const data = await loadWorkspaceData(organizationId);
+      setProjects(data.projects);
+      setTasks(data.tasks);
+      setAnalytics(data.analytics);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Workspace sync failed';
       setError(message);
     } finally {
       setLoading(false);
     }
-  }, [organizationId]);
+  }, [organizationId, loadWorkspaceData]);
 
   useEffect(() => {
-    refreshData();
-  }, [refreshData]);
+    if (!organizationId) return;
+    let active = true;
+
+    loadWorkspaceData(organizationId)
+      .then((data) => {
+        if (!active) return;
+        setProjects(data.projects);
+        setTasks(data.tasks);
+        setAnalytics(data.analytics);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Workspace sync failed');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [organizationId, loadWorkspaceData]);
 
   return { projects, tasks, analytics, loading, error, refreshData };
 }
