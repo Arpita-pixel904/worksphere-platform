@@ -2,8 +2,9 @@
 FROM python:3.12-slim AS builder
 WORKDIR /app
 COPY pyproject.toml requirements.txt ./
-COPY src ./src
-RUN pip install --no-cache-dir --prefix=/install .
+COPY worksphere_analytics ./worksphere_analytics
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt && \
+    pip install --no-cache-dir --prefix=/install --no-deps .
 
 # Stage 2: Production Non-Root Runtime
 FROM python:3.12-slim AS runner
