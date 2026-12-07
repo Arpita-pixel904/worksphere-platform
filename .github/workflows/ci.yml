@@ -47,8 +47,8 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npx tsc --noEmit
-      - run: npx tsx --test tests/integrations.test.ts
       - run: npm audit --audit-level=high || true
+      - run: npx tsx --test tests/*.test.ts
 
   analytics-ci:
     name: Python Analytics Pytest & FastAPI Check
