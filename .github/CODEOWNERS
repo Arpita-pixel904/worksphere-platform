@@ -1,0 +1,9 @@
+# Global default owner
+* @Arpita-pixel904
+
+# Service-level ownership
+/frontend/           @Arpita-pixel904
+/backend/            @Arpita-pixel904
+/analytics-service/  @Arpita-pixel904
+/docker-compose.yml  @Arpita-pixel904
+/.github/            @Arpita-pixel904
