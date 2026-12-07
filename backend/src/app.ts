@@ -7,12 +7,15 @@ import projectRoutes from './modules/projects/projects.routes';
 import taskRoutes from './modules/tasks/tasks.routes';
 import integrationRoutes from './modules/integrations/integrations.routes';
 import { openApiSpec } from './docs/openapi';
+import { requestTracer, rateLimiter } from './middlewares/hardeningMiddleware';
 
 const app = express();
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3000' }));
 app.use(express.json());
+app.use(requestTracer);
+app.use(rateLimiter(120, 60_000));
 app.use(morgan('dev'));
 
 // Health Check Endpoint
