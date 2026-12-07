@@ -114,3 +114,20 @@ CREATE INDEX IF NOT EXISTS idx_projects_org_status ON projects(organization_id, 
 CREATE INDEX IF NOT EXISTS idx_tasks_org_project ON tasks(organization_id, project_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_org_assignee ON tasks(organization_id, assignee_id);
 CREATE INDEX IF NOT EXISTS idx_audit_org_created ON audit_events(organization_id, created_at DESC);
+
+-- Assessment 08: Idempotent Webhook & Subscription Tracking
+CREATE TABLE IF NOT EXISTS processed_webhook_events (
+    event_id VARCHAR(120) PRIMARY KEY,
+    provider VARCHAR(50) NOT NULL,
+    event_type VARCHAR(100) NOT NULL,
+    organization_id UUID REFERENCES organizations(id) ON DELETE SET NULL,
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE attachments
+    ADD COLUMN IF NOT EXISTS organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE,
+    ADD COLUMN IF NOT EXISTS file_name VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS mime_type VARCHAR(100),
+    ADD COLUMN IF NOT EXISTS size_bytes INTEGER,
+    ADD COLUMN IF NOT EXISTS storage_key TEXT;

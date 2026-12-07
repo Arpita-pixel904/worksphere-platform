@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import authRoutes from './modules/auth/auth.routes';
 import projectRoutes from './modules/projects/projects.routes';
 import taskRoutes from './modules/tasks/tasks.routes';
+import integrationRoutes from './modules/integrations/integrations.routes';
 
 const app = express();
 
@@ -22,5 +23,6 @@ app.get('/health', (_req, res) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/projects', projectRoutes);
 app.use('/api/v1/tasks', taskRoutes);
+app.use('/api/v1/integrations', integrationRoutes);
 
 export default app;
